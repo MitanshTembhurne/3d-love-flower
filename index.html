@@ -1,13 +1,13 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>A rose for you</title>
+<title>A tulip for you</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&display=swap" rel="stylesheet">
 <style>html,body{margin:0;height:100%;background:#030104;overflow:hidden;touch-action:none}canvas{display:block}
 #q{position:fixed;left:16px;right:16px;bottom:calc(5% + env(safe-area-inset-bottom,0px));color:#f8e8ee;text-align:center;white-space:pre-line;font:italic 500 clamp(20px,4vw,34px)/1.35 "Cormorant Garamond",serif;opacity:0;transition:opacity 2.5s}</style></head><body><div id="q"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // CHANGE YOUR MESSAGE HERE
-const MESSAGE="I love you, Vanshi.\nThis rose blooms only for you.";
+const MESSAGE="I love you, Vanshi.\nThis tulip blooms only for you.";
 const WORDS=["I love you Vanshi","VANSHI","मैं तुमसे प्यार करता हूँ वंशी","Te amo Vanshi","Je t’aime Vanshi","VANSHI","Ich liebe dich Vanshi","Ti amo Vanshi","我爱你 Vanshi","愛してる Vanshi","VANSHI","사랑해 Vanshi","أحبك Vanshi","Я тебя люблю Vanshi","আমি তোমাকে ভালোবাসি বংশী","VANSHI","நான் உன்னை காதலிக்கிறேன் வன்ஷி","ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ ਵੰਸ਼ੀ","Seni seviyorum Vanshi","Nakupenda Vanshi"];
 const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.setClearColor(0x030104);document.body.appendChild(R.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,.1,100),rose=new THREE.Group(),head=new THREE.Group();scene.add(rose);rose.add(head);
@@ -34,20 +34,17 @@ function sheet(parent,fn,base,tip,op,order){
  m.material.onBeforeCompile=h=>{h.fragmentShader=h.fragmentShader.replace("#include <map_fragment>","diffuseColor*=texture2D(map,gl_FrontFacing?vUv:vec2(1.0-vUv.x,vUv.y));diffuseColor.rgb*=1.55;")};
  m.renderOrder=order;m.frustumCulled=false;parent.add(m);sheets.push({G,pos,fn})}
 function shape(o){sheets.forEach(s=>{let k=0;for(let j=0;j<=NV;j++)for(let i=0;i<=NU;i++){const p=s.fn(i/NU*2-1,j/NV,o);s.pos[k++]=p[0];s.pos[k++]=p[1];s.pos[k++]=p[2]}s.G.attributes.position.needsUpdate=true})}
-function petal(th,R0,H,half,curl,seed){
- return(u,v,o)=>{const s=v*(1-.2*u*u*u*u-.05*u*u-.035*Math.exp(-u*u*40)+.012*Math.sin(u*9+seed));
-  const c=Math.pow(Math.max(0,(s-.62)/.38),2),R=R0*(.3+.7*o),k=curl*o;
-  const r=.06+R*Math.sin(s*1.5)+k*c*.9+.05*u*u*s*(R0>.8?1:0),y=-.4+H*(1.2-.2*o)*(1-Math.cos(s*1.45))-k*c*.55+.03*Math.sin(u*5+seed)*s*s*s;
-  const w=half*(.35+.65*Math.sin(Math.min(s*1.9,1.571))),ph=th+u*w+(R0<.5?s*.9:0);
+function petal(th,R0,H,half,seed){
+ return(u,v,o)=>{const s=v*(1-.1*u*u),r=.09+R0*(.45+.55*o)*Math.sin(s*2.25)+.12*o*Math.pow(s,6),y=-.45+H*Math.pow(s,1.12)+.015*Math.sin(u*5+seed)*s;
+  const w=half*(.4+.6*Math.sin(Math.min(s*2.4,1.571)))*(1-.93*Math.pow(s,5)),ph=th+u*w;
   return[r*Math.cos(ph),y,r*Math.sin(ph)]}}
-const leaf=(h,d,len,lift)=>(u,v)=>{const w=u*len*.34*Math.sin(Math.PI*Math.pow(v,.75))*(1+.06*Math.abs(Math.sin(v*40))),x=v*len,c=Math.cos(d),s=Math.sin(d);
- return[x*c-w*s,h+lift*v-.35*v*v+.14*Math.abs(w),x*s+w*c]};
+// long blade leaf rising from the base of the stem
+const leaf=(d,out,high,wide)=>(u,v)=>{const x=.08+out*Math.pow(v,1.6),w=u*wide*Math.pow(Math.max(0,Math.sin(Math.PI*(.08+.92*v))),.8),c=Math.cos(d),n=Math.sin(d),z=x-.25*Math.abs(w);
+ return[z*c-w*n,-5.3+high*v,z*n+w*c]};
 function build(){tex=texture();
- [[3,.25,1.35,2,0,'#8d1038','#ff5c8d'],[4,.45,1.4,1.45,.02,'#98123f','#ff6797'],[5,.7,1.4,1.05,.08,'#a5184a','#ff76a2'],[5,1,1.3,.92,.2,'#ae1f52','#ff86ae'],[6,1.4,1.05,.78,.36,'#b72a5c','#ff98ba'],[7,1.8,.75,.66,.48,'#bd3565','#ffaac6']]
- .forEach((L,l)=>{for(let i=0;i<L[0];i++)sheet(head,petal(i*6.283/L[0]+l*.83,L[1]*(1+.04*Math.sin(i*7+l)),L[2],L[3],L[4],i*3+l),L[5],L[6],.97,10+l)});
- for(let i=0;i<5;i++){const d=i*1.257;sheet(head,(u,v,o)=>{const w=u*.17*(1-v),x=.08+v*1.1;return[x*Math.cos(d)-w*Math.sin(d),-.3+v*(.55-.9*o)+.3*v*v,x*Math.sin(d)+w*Math.cos(d)]},0x1d5a3a,0x8fd0a4,.9,60)}
- sheet(rose,(u,v)=>{const a=u*Math.PI,y=-.25-v*5.4,r=.085-.01*v;return[r*Math.cos(a)+.12*Math.sin(v*3),y,r*Math.sin(a)]},0x3f9465,0x1c5036,1,1);
- [[-1.5,.1,1.5,.75],[-2.7,3.3,1.35,.45],[-3.9,.4,1.45,.6]].forEach(l=>sheet(rose,leaf(...l),0x1b5235,0x9bd6ab,.92,2));
+ [[.95,2.5,1.15,0,'#a5184a','#ff76a2'],[1.14,2.35,1.12,1.047,'#b72a5c','#ffa0c0']].forEach((L,l)=>{for(let i=0;i<3;i++)sheet(head,petal(i*2.0944+L[3],L[0],L[1],L[2],i+l*3),L[4],L[5],1,10+l)});
+ sheet(rose,(u,v)=>{const a=u*Math.PI,r=.11-.02*v;return[r*Math.cos(a),-5.3+v*4.9,r*Math.sin(a)]},0x3f9465,0x57b887,1,1);
+ [[.2,1.5,4.2,.55],[3.5,1.3,3.3,.5]].forEach(l=>sheet(rose,leaf(...l),0x2b7a52,0xa8e6bf,1,2));
 }
 const dust=new Float32Array(360);for(let i=0;i<360;i++)dust[i]=(Math.random()-.5)*(i%3==1?9:7);
 const dg=new THREE.BufferGeometry();dg.setAttribute("position",new THREE.BufferAttribute(dust,3));const stars=new THREE.Points(dg,new THREE.PointsMaterial({color:0xffd5e2,size:.025,transparent:true,opacity:.6}));scene.add(stars);
@@ -61,7 +58,7 @@ function frame(t){requestAnimationFrame(frame);t0=t0||t;const s=(t-t0)/1000,o=.1
  const d=13*Math.max(1,.7/cam.aspect)*zoom;cam.position.set(0,-1.45+d*Math.sin(tilt),d*Math.cos(tilt));cam.lookAt(0,-1.45,0);
  if(s>8){const q=document.getElementById("q");q.textContent=MESSAGE;q.style.opacity=1}
  R.render(scene,cam)}
-let spin=0,tilt=.48,down=null,last=0;const el=R.domElement;
+let spin=0,tilt=.22,down=null,last=0;const el=R.domElement;
 const pts=new Map();let zoom=1;
 const scale=f=>zoom=Math.max(.3,Math.min(1.8,zoom*f));
 el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,e);down=true};
